@@ -1,0 +1,332 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Registered DEAL FIX member profile with PII, verification flags, status, and subscription state.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "memberId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "emailOtpVerified": { "type": "boolean" },
+        "mobileNumber": { "type": "string" },
+        "mobileVerified": { "type": "boolean" },
+        "whatsappConsent": { "type": "boolean" },
+        "welcomeMessageSent": { "type": "boolean" },
+        "photoUrl": { "type": "string" },
+        "userType": { "type": "string", "enum": ["INDIVIDUAL", "BUSINESS", "SERVICE_PROVIDER"] },
+        "state": { "type": "string" },
+        "district": { "type": "string" },
+        "city": { "type": "string" },
+        "locality": { "type": "string" },
+        "businessName": { "type": "string" },
+        "businessAddress": { "type": "string" },
+        "businessVerified": { "type": "boolean" },
+        "profileStatus": { "type": "string", "enum": ["ACTIVE", "SUSPENDED", "DELETED", "INACTIVE"] },
+        "subscriptionPlan": { "type": "string", "enum": ["NONE", "STARTER", "BASIC", "PREMIUM", "BUSINESS"] },
+        "subscriptionStatus": { "type": "string", "enum": ["NONE", "ACTIVE", "EXPIRED", "RECHARGE_REQUIRED"] },
+        "subscriptionExpiryMillis": { "type": "integer" },
+        "lastTransactionId": { "type": "string" },
+        "suspensionReason": { "type": "string" },
+        "statusUpdatedBy": { "type": "string" },
+        "statusUpdatedAtMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "memberId", "displayName", "email", "emailOtpVerified",
+        "mobileNumber", "mobileVerified", "whatsappConsent", "welcomeMessageSent",
+        "userType", "state", "district", "city", "locality",
+        "businessVerified", "profileStatus", "subscriptionPlan",
+        "subscriptionStatus", "subscriptionExpiryMillis", "createdAt", "updatedAt"
+      ]
+    },
+    "Advertisement": {
+      "title": "Advertisement",
+      "description": "Unified listing for OLX products, Justdial businesses, and Urban Company services.",
+      "type": "object",
+      "properties": {
+        "sellerUid": { "type": "string" },
+        "sellerMemberId": { "type": "string" },
+        "sellerName": { "type": "string" },
+        "sellerPhone": { "type": "string" },
+        "modelType": { "type": "string", "enum": ["PRODUCT", "BUSINESS", "SERVICE"] },
+        "condition": { "type": "string", "enum": ["NEW", "USED", "NA"] },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string" },
+        "price": { "type": "number" },
+        "priceLabel": { "type": "string" },
+        "imageUri": { "type": "string" },
+        "state": { "type": "string" },
+        "district": { "type": "string" },
+        "city": { "type": "string" },
+        "locality": { "type": "string" },
+        "businessAddress": { "type": "string" },
+        "businessVerified": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["ACTIVE", "PENDING", "SUSPENDED", "EXPIRED", "DELETED"] },
+        "featured": { "type": "boolean" },
+        "boostPlan": { "type": "string", "enum": ["NONE", "BOOST_3D", "BOOST_7D", "BOOST_15D", "BOOST_30D"] },
+        "boostExpiryMillis": { "type": "integer" },
+        "rating": { "type": "number" },
+        "reviewCount": { "type": "integer" },
+        "suspensionReason": { "type": "string" },
+        "expiryMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "sellerUid", "sellerMemberId", "sellerName", "sellerPhone", "modelType",
+        "condition", "title", "description", "category", "price", "priceLabel",
+        "state", "district", "city", "locality", "businessVerified", "status",
+        "featured", "boostPlan", "boostExpiryMillis", "rating", "reviewCount",
+        "expiryMillis", "createdAt", "updatedAt"
+      ]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Customer review for business or service listing.",
+      "type": "object",
+      "properties": {
+        "reviewerUid": { "type": "string" },
+        "reviewerName": { "type": "string" },
+        "rating": { "type": "integer" },
+        "comment": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reviewerUid", "reviewerName", "rating", "comment", "createdAt", "updatedAt"]
+    },
+    "PaymentTransaction": {
+      "title": "PaymentTransaction",
+      "description": "Verified payment transaction record for subscriptions, boosts, featured listings, and verifications.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "memberId": { "type": "string" },
+        "memberName": { "type": "string" },
+        "productType": { "type": "string", "enum": ["SUBSCRIPTION", "BOOST", "FEATURED_PRODUCT", "FEATURED_BUSINESS", "FEATURED_SERVICE", "VERIFICATION", "PACKAGE"] },
+        "planName": { "type": "string" },
+        "amount": { "type": "number" },
+        "gatewayCharges": { "type": "number" },
+        "refundAmount": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["UPI", "CARD", "NET_BANKING", "WALLET"] },
+        "paymentGateway": { "type": "string" },
+        "gatewayReference": { "type": "string" },
+        "paymentStatus": { "type": "string", "enum": ["SUCCESSFUL", "PENDING", "FAILED", "REFUNDED", "PARTIALLY_REFUNDED"] },
+        "refundStatus": { "type": "string", "enum": ["NONE", "REQUESTED", "REFUNDED", "PARTIALLY_REFUNDED"] },
+        "state": { "type": "string" },
+        "city": { "type": "string" },
+        "targetAdId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "memberId", "memberName", "productType", "planName", "amount",
+        "gatewayCharges", "refundAmount", "paymentMethod", "paymentGateway",
+        "gatewayReference", "paymentStatus", "refundStatus", "state", "city",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "VerificationRequest": {
+      "title": "VerificationRequest",
+      "description": "Paid business verification application requiring admin document review.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "memberId": { "type": "string" },
+        "businessName": { "type": "string" },
+        "documentType": { "type": "string" },
+        "documentNumber": { "type": "string" },
+        "documentNotes": { "type": "string" },
+        "transactionId": { "type": "string" },
+        "paymentVerified": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["PENDING_REVIEW", "APPROVED", "REJECTED"] },
+        "reviewedBy": { "type": "string" },
+        "reviewNotes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "memberId", "businessName", "documentType", "documentNumber",
+        "documentNotes", "transactionId", "paymentVerified", "status",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "WhatsAppLog": {
+      "title": "WhatsAppLog",
+      "description": "WhatsApp Business Cloud API welcome notification log.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "memberId": { "type": "string" },
+        "userName": { "type": "string" },
+        "mobileNumber": { "type": "string" },
+        "cityState": { "type": "string" },
+        "templateName": { "type": "string" },
+        "messageBody": { "type": "string" },
+        "senderNumber": { "type": "string" },
+        "deliveryStatus": { "type": "string", "enum": ["SENT", "DELIVERED", "FAILED", "PENDING_CONFIG"] },
+        "gatewayMessageId": { "type": "string" },
+        "errorReason": { "type": "string" },
+        "retryCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "memberId", "userName", "mobileNumber", "cityState",
+        "templateName", "messageBody", "senderNumber", "deliveryStatus",
+        "retryCount", "createdAt", "updatedAt"
+      ]
+    },
+    "MarketplaceCategory": {
+      "title": "MarketplaceCategory",
+      "description": "Admin-managed category across Products, Businesses, or Services.",
+      "type": "object",
+      "properties": {
+        "modelType": { "type": "string", "enum": ["PRODUCT", "BUSINESS", "SERVICE"] },
+        "name": { "type": "string" },
+        "active": { "type": "boolean" },
+        "sortOrder": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["modelType", "name", "active", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "MarketplaceLocation": {
+      "title": "MarketplaceLocation",
+      "description": "Admin-managed Indian geographic hierarchy (State, District, City, Locality).",
+      "type": "object",
+      "properties": {
+        "state": { "type": "string" },
+        "district": { "type": "string" },
+        "city": { "type": "string" },
+        "locality": { "type": "string" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["state", "district", "city", "locality", "active", "createdAt", "updatedAt"]
+    },
+    "CustomerComplaint": {
+      "title": "CustomerComplaint",
+      "description": "Customer or seller support ticket and suspension appeal.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "memberId": { "type": "string" },
+        "userName": { "type": "string" },
+        "subject": { "type": "string" },
+        "description": { "type": "string" },
+        "relatedAdId": { "type": "string" },
+        "status": { "type": "string", "enum": ["OPEN", "IN_REVIEW", "RESOLVED", "DISMISSED"] },
+        "adminReply": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "memberId", "userName", "subject", "description", "status", "createdAt", "updatedAt"]
+    },
+    "AdminActivityLog": {
+      "title": "AdminActivityLog",
+      "description": "Immutable audit log of all Super Admin actions.",
+      "type": "object",
+      "properties": {
+        "action": { "type": "string" },
+        "adminEmail": { "type": "string" },
+        "affectedId": { "type": "string" },
+        "previousStatus": { "type": "string" },
+        "newStatus": { "type": "string" },
+        "reason": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["action", "adminEmail", "affectedId", "previousStatus", "newStatus", "reason", "createdAt"]
+    },
+    "PlatformConfig": {
+      "title": "PlatformConfig",
+      "description": "Admin-configurable subscription prices, boost options, WhatsApp template, and website settings.",
+      "type": "object",
+      "properties": {
+        "autoWelcomeEnabled": { "type": "boolean" },
+        "whatsappTemplate": { "type": "string" },
+        "websiteUrl": { "type": "string" },
+        "gatewayFeePercent": { "type": "number" },
+        "starterPrice": { "type": "number" },
+        "starterDays": { "type": "integer" },
+        "basicPrice": { "type": "number" },
+        "basicDays": { "type": "integer" },
+        "premiumPrice": { "type": "number" },
+        "premiumDays": { "type": "integer" },
+        "businessPrice": { "type": "number" },
+        "businessDays": { "type": "integer" },
+        "boost3dPrice": { "type": "number" },
+        "boost7dPrice": { "type": "number" },
+        "boost15dPrice": { "type": "number" },
+        "boost30dPrice": { "type": "number" },
+        "featuredProductPrice": { "type": "number" },
+        "featuredBusinessPrice": { "type": "number" },
+        "featuredServicePrice": { "type": "number" },
+        "verificationFeePrice": { "type": "number" },
+        "leadPackagePrice": { "type": "number" },
+        "dealerPackagePrice": { "type": "number" },
+        "bulkPackagePrice": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "autoWelcomeEnabled", "whatsappTemplate", "websiteUrl", "gatewayFeePercent",
+        "starterPrice", "starterDays", "basicPrice", "basicDays",
+        "premiumPrice", "premiumDays", "businessPrice", "businessDays",
+        "boost3dPrice", "boost7dPrice", "boost15dPrice", "boost30dPrice",
+        "featuredProductPrice", "featuredBusinessPrice", "featuredServicePrice",
+        "verificationFeePrice", "leadPackagePrice", "dealerPackagePrice", "bulkPackagePrice",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Member profiles indexed by Firebase UID."
+    },
+    "/advertisements/{adId}": {
+      "schema": { "$ref": "#/entities/Advertisement" },
+      "description": "Product classifieds, business directory entries, and service advertisements."
+    },
+    "/advertisements/{adId}/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Customer reviews for listings."
+    },
+    "/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/PaymentTransaction" },
+      "description": "Payment and refund transactions."
+    },
+    "/verification_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/VerificationRequest" },
+      "description": "Paid business verification applications."
+    },
+    "/whatsapp_logs/{logId}": {
+      "schema": { "$ref": "#/entities/WhatsAppLog" },
+      "description": "WhatsApp Cloud API welcome message audit logs."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/MarketplaceCategory" },
+      "description": "Marketplace categories."
+    },
+    "/locations/{locationId}": {
+      "schema": { "$ref": "#/entities/MarketplaceLocation" },
+      "description": "Indian states, districts, cities, and localities."
+    },
+    "/complaints/{complaintId}": {
+      "schema": { "$ref": "#/entities/CustomerComplaint" },
+      "description": "Customer support tickets and suspension appeals."
+    },
+    "/admin_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AdminActivityLog" },
+      "description": "Immutable Super Admin activity logs."
+    },
+    "/app_config/{configId}": {
+      "schema": { "$ref": "#/entities/PlatformConfig" },
+      "description": "Platform pricing, WhatsApp template, and gateway settings."
+    }
+  }
+}

@@ -1,0 +1,551 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core identity & validation primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Strict Super Admin check: exact email + verified email claim
+    function isAdmin() {
+      return isSignedIn() &&
+             request.auth.token.email_verified == true &&
+             request.auth.token.email == 'eternalai@gmail.com';
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.memberId is string && data.memberId.size() >= 3 && data.memberId.size() <= 32 &&
+             data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 80 &&
+             data.email is string && data.email.size() >= 3 && data.email.size() <= 120 &&
+             data.emailOtpVerified is bool &&
+             data.mobileNumber is string && data.mobileNumber.size() >= 8 && data.mobileNumber.size() <= 20 &&
+             data.mobileVerified is bool &&
+             data.whatsappConsent is bool &&
+             data.welcomeMessageSent is bool &&
+             (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 500)) &&
+             data.userType in ['INDIVIDUAL', 'BUSINESS', 'SERVICE_PROVIDER'] &&
+             data.state is string && data.state.size() >= 1 && data.state.size() <= 60 &&
+             data.district is string && data.district.size() >= 1 && data.district.size() <= 60 &&
+             data.city is string && data.city.size() >= 1 && data.city.size() <= 60 &&
+             data.locality is string && data.locality.size() >= 1 && data.locality.size() <= 80 &&
+             (!('businessName' in data) || (data.businessName is string && data.businessName.size() <= 120)) &&
+             (!('businessAddress' in data) || (data.businessAddress is string && data.businessAddress.size() <= 240)) &&
+             data.businessVerified is bool &&
+             data.profileStatus in ['ACTIVE', 'SUSPENDED', 'DELETED', 'INACTIVE'] &&
+             data.subscriptionPlan in ['NONE', 'STARTER', 'BASIC', 'PREMIUM', 'BUSINESS'] &&
+             data.subscriptionStatus in ['NONE', 'ACTIVE', 'EXPIRED', 'RECHARGE_REQUIRED'] &&
+             data.subscriptionExpiryMillis is int && data.subscriptionExpiryMillis >= 0 &&
+             (!('freeTrialUsed' in data) || data.freeTrialUsed is bool) &&
+             (!('freeTrialStartMillis' in data) || (data.freeTrialStartMillis is int && data.freeTrialStartMillis >= 0)) &&
+             (!('freeTrialExpiryMillis' in data) || (data.freeTrialExpiryMillis is int && data.freeTrialExpiryMillis >= 0)) &&
+             (!('lastTransactionId' in data) || (data.lastTransactionId is string && data.lastTransactionId.size() <= 128)) &&
+             (!('suspensionReason' in data) || (data.suspensionReason is string && data.suspensionReason.size() <= 300)) &&
+             (!('statusUpdatedBy' in data) || (data.statusUpdatedBy is string && data.statusUpdatedBy.size() <= 120)) &&
+             (!('statusUpdatedAtMillis' in data) || data.statusUpdatedAtMillis is int) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidAdvertisement(data) {
+      return data.sellerUid is string && data.sellerUid.size() >= 1 && data.sellerUid.size() <= 128 &&
+             data.sellerMemberId is string && data.sellerMemberId.size() >= 3 && data.sellerMemberId.size() <= 32 &&
+             data.sellerName is string && data.sellerName.size() >= 2 && data.sellerName.size() <= 80 &&
+             data.sellerPhone is string && data.sellerPhone.size() >= 8 && data.sellerPhone.size() <= 20 &&
+             data.modelType in ['PRODUCT', 'BUSINESS', 'SERVICE'] &&
+             data.condition in ['NEW', 'USED', 'NA'] &&
+             data.title is string && data.title.size() >= 3 && data.title.size() <= 120 &&
+             data.description is string && data.description.size() >= 5 && data.description.size() <= 1000 &&
+             data.category is string && data.category.size() >= 2 && data.category.size() <= 60 &&
+             data.price is number && data.price >= 0 &&
+             data.priceLabel is string && data.priceLabel.size() >= 1 && data.priceLabel.size() <= 40 &&
+             (!('imageUri' in data) || (data.imageUri is string && data.imageUri.size() <= 500)) &&
+             data.state is string && data.state.size() >= 1 && data.state.size() <= 60 &&
+             data.district is string && data.district.size() >= 1 && data.district.size() <= 60 &&
+             data.city is string && data.city.size() >= 1 && data.city.size() <= 60 &&
+             data.locality is string && data.locality.size() >= 1 && data.locality.size() <= 80 &&
+             (!('businessAddress' in data) || (data.businessAddress is string && data.businessAddress.size() <= 240)) &&
+             data.businessVerified is bool &&
+             data.status in ['ACTIVE', 'PENDING', 'SUSPENDED', 'EXPIRED', 'DELETED'] &&
+             data.featured is bool &&
+             data.boostPlan in ['NONE', 'BOOST_3D', 'BOOST_7D', 'BOOST_15D', 'BOOST_30D'] &&
+             data.boostExpiryMillis is int && data.boostExpiryMillis >= 0 &&
+             data.rating is number && data.rating >= 0 && data.rating <= 5 &&
+             data.reviewCount is int && data.reviewCount >= 0 &&
+             (!('suspensionReason' in data) || (data.suspensionReason is string && data.suspensionReason.size() <= 300)) &&
+             data.expiryMillis is int && data.expiryMillis >= 0 &&
+             (!('isFreeTrialListing' in data) || data.isFreeTrialListing is bool) &&
+             (!('validityDays' in data) || (data.validityDays is int && data.validityDays >= 1 && data.validityDays <= 3650)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidReview(data) {
+      return data.reviewerUid is string && data.reviewerUid.size() >= 1 && data.reviewerUid.size() <= 128 &&
+             data.reviewerName is string && data.reviewerName.size() >= 2 && data.reviewerName.size() <= 80 &&
+             data.rating is int && data.rating >= 1 && data.rating <= 5 &&
+             data.comment is string && data.comment.size() >= 2 && data.comment.size() <= 500 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidTransaction(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.memberId is string && data.memberId.size() >= 3 && data.memberId.size() <= 32 &&
+             data.memberName is string && data.memberName.size() >= 2 && data.memberName.size() <= 80 &&
+             data.productType in ['SUBSCRIPTION', 'BOOST', 'FEATURED_PRODUCT', 'FEATURED_BUSINESS', 'FEATURED_SERVICE', 'VERIFICATION', 'PACKAGE'] &&
+             data.planName is string && data.planName.size() >= 2 && data.planName.size() <= 80 &&
+             data.amount is number && data.amount >= 0 &&
+             data.gatewayCharges is number && data.gatewayCharges >= 0 &&
+             data.refundAmount is number && data.refundAmount >= 0 && data.refundAmount <= data.amount &&
+             data.paymentMethod in ['UPI', 'CARD', 'NET_BANKING', 'WALLET'] &&
+             data.paymentGateway is string && data.paymentGateway.size() >= 2 && data.paymentGateway.size() <= 40 &&
+             data.gatewayReference is string && data.gatewayReference.size() >= 4 && data.gatewayReference.size() <= 100 &&
+             data.paymentStatus in ['SUCCESSFUL', 'PENDING', 'FAILED', 'REFUNDED', 'PARTIALLY_REFUNDED'] &&
+             data.refundStatus in ['NONE', 'REQUESTED', 'REFUNDED', 'PARTIALLY_REFUNDED'] &&
+             data.state is string && data.state.size() >= 1 && data.state.size() <= 60 &&
+             data.city is string && data.city.size() >= 1 && data.city.size() <= 60 &&
+             (!('targetAdId' in data) || (data.targetAdId is string && data.targetAdId.size() <= 128)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidVerificationRequest(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.memberId is string && data.memberId.size() >= 3 && data.memberId.size() <= 32 &&
+             data.businessName is string && data.businessName.size() >= 2 && data.businessName.size() <= 120 &&
+             data.documentType is string && data.documentType.size() >= 2 && data.documentType.size() <= 40 &&
+             data.documentNumber is string && data.documentNumber.size() >= 4 && data.documentNumber.size() <= 60 &&
+             data.documentNotes is string && data.documentNotes.size() <= 400 &&
+             data.transactionId is string && data.transactionId.size() >= 4 && data.transactionId.size() <= 128 &&
+             data.paymentVerified is bool &&
+             data.status in ['PENDING_REVIEW', 'APPROVED', 'REJECTED'] &&
+             (!('reviewedBy' in data) || (data.reviewedBy is string && data.reviewedBy.size() <= 120)) &&
+             (!('reviewNotes' in data) || (data.reviewNotes is string && data.reviewNotes.size() <= 300)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidWhatsAppLog(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.memberId is string && data.memberId.size() >= 3 && data.memberId.size() <= 32 &&
+             data.userName is string && data.userName.size() >= 2 && data.userName.size() <= 80 &&
+             data.mobileNumber is string && data.mobileNumber.size() >= 8 && data.mobileNumber.size() <= 20 &&
+             data.cityState is string && data.cityState.size() >= 2 && data.cityState.size() <= 120 &&
+             data.templateName is string && data.templateName.size() >= 2 && data.templateName.size() <= 80 &&
+             data.messageBody is string && data.messageBody.size() >= 10 && data.messageBody.size() <= 2000 &&
+             data.senderNumber is string && data.senderNumber.size() >= 8 && data.senderNumber.size() <= 25 &&
+             data.deliveryStatus in ['SENT', 'DELIVERED', 'FAILED', 'PENDING_CONFIG'] &&
+             (!('gatewayMessageId' in data) || (data.gatewayMessageId is string && data.gatewayMessageId.size() <= 160)) &&
+             (!('errorReason' in data) || (data.errorReason is string && data.errorReason.size() <= 400)) &&
+             data.retryCount is int && data.retryCount >= 0 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCategory(data) {
+      return data.modelType in ['PRODUCT', 'BUSINESS', 'SERVICE'] &&
+             data.name is string && data.name.size() >= 2 && data.name.size() <= 60 &&
+             data.active is bool &&
+             data.sortOrder is int && data.sortOrder >= 0 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidLocation(data) {
+      return data.state is string && data.state.size() >= 2 && data.state.size() <= 60 &&
+             data.district is string && data.district.size() >= 2 && data.district.size() <= 60 &&
+             data.city is string && data.city.size() >= 2 && data.city.size() <= 60 &&
+             data.locality is string && data.locality.size() >= 2 && data.locality.size() <= 80 &&
+             data.active is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidComplaint(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.memberId is string && data.memberId.size() >= 3 && data.memberId.size() <= 32 &&
+             data.userName is string && data.userName.size() >= 2 && data.userName.size() <= 80 &&
+             data.subject is string && data.subject.size() >= 3 && data.subject.size() <= 120 &&
+             data.description is string && data.description.size() >= 5 && data.description.size() <= 1000 &&
+             (!('relatedAdId' in data) || (data.relatedAdId is string && data.relatedAdId.size() <= 128)) &&
+             data.status in ['OPEN', 'IN_REVIEW', 'RESOLVED', 'DISMISSED'] &&
+             (!('adminReply' in data) || (data.adminReply is string && data.adminReply.size() <= 500)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidAdminLog(data) {
+      return data.action is string && data.action.size() >= 2 && data.action.size() <= 60 &&
+             data.adminEmail is string && data.adminEmail == 'eternalai@gmail.com' &&
+             data.affectedId is string && data.affectedId.size() >= 1 && data.affectedId.size() <= 128 &&
+             data.previousStatus is string && data.previousStatus.size() <= 60 &&
+             data.newStatus is string && data.newStatus.size() <= 60 &&
+             data.reason is string && data.reason.size() <= 400 &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidAppConfig(data) {
+      return (!('brandName' in data) || (data.brandName is string && data.brandName.size() >= 2 && data.brandName.size() <= 60)) &&
+             (!('brandLogoUri' in data) || (data.brandLogoUri is string && data.brandLogoUri.size() <= 500)) &&
+             (!('freeTrialEnabled' in data) || data.freeTrialEnabled is bool) &&
+             (!('freeTrialDays' in data) || (data.freeTrialDays is int && data.freeTrialDays >= 1 && data.freeTrialDays <= 365)) &&
+             (!('freeTrialMaxListings' in data) || (data.freeTrialMaxListings is int && data.freeTrialMaxListings >= 1 && data.freeTrialMaxListings <= 100)) &&
+             data.autoWelcomeEnabled is bool &&
+             data.whatsappTemplate is string && data.whatsappTemplate.size() >= 10 && data.whatsappTemplate.size() <= 2000 &&
+             data.websiteUrl is string && data.websiteUrl.size() >= 5 && data.websiteUrl.size() <= 250 &&
+             data.gatewayFeePercent is number && data.gatewayFeePercent >= 0 && data.gatewayFeePercent <= 25 &&
+             data.starterPrice is number && data.starterPrice >= 0 &&
+             data.starterDays is int && data.starterDays >= 1 &&
+             data.basicPrice is number && data.basicPrice >= 0 &&
+             data.basicDays is int && data.basicDays >= 1 &&
+             data.premiumPrice is number && data.premiumPrice >= 0 &&
+             data.premiumDays is int && data.premiumDays >= 1 &&
+             data.businessPrice is number && data.businessPrice >= 0 &&
+             data.businessDays is int && data.businessDays >= 1 &&
+             data.boost3dPrice is number && data.boost3dPrice >= 0 &&
+             data.boost7dPrice is number && data.boost7dPrice >= 0 &&
+             data.boost15dPrice is number && data.boost15dPrice >= 0 &&
+             data.boost30dPrice is number && data.boost30dPrice >= 0 &&
+             data.featuredProductPrice is number && data.featuredProductPrice >= 0 &&
+             data.featuredBusinessPrice is number && data.featuredBusinessPrice >= 0 &&
+             data.featuredServicePrice is number && data.featuredServicePrice >= 0 &&
+             data.verificationFeePrice is number && data.verificationFeePrice >= 0 &&
+             data.leadPackagePrice is number && data.leadPackagePrice >= 0 &&
+             data.dealerPackagePrice is number && data.dealerPackagePrice >= 0 &&
+             data.bulkPackagePrice is number && data.bulkPackagePrice >= 0 &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // 1. User Profiles (PII isolated to owner or Super Admin)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == userId &&
+                       incoming().profileStatus == 'ACTIVE' &&
+                       incoming().businessVerified == false &&
+                       incoming().subscriptionPlan == 'NONE' &&
+                       incoming().subscriptionStatus == 'NONE' &&
+                       incoming().subscriptionExpiryMillis == 0 &&
+                       incoming().keys().hasAll([
+                         'userId', 'memberId', 'displayName', 'email', 'emailOtpVerified',
+                         'mobileNumber', 'mobileVerified', 'whatsappConsent', 'welcomeMessageSent',
+                         'userType', 'state', 'district', 'city', 'locality',
+                         'businessVerified', 'profileStatus', 'subscriptionPlan',
+                         'subscriptionStatus', 'subscriptionExpiryMillis', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'memberId', 'displayName', 'email', 'emailOtpVerified',
+                         'mobileNumber', 'mobileVerified', 'whatsappConsent', 'welcomeMessageSent',
+                         'photoUrl', 'userType', 'state', 'district', 'city', 'locality',
+                         'businessName', 'businessAddress', 'businessVerified', 'profileStatus',
+                         'subscriptionPlan', 'subscriptionStatus', 'subscriptionExpiryMillis',
+                         'freeTrialUsed', 'freeTrialStartMillis', 'freeTrialExpiryMillis',
+                         'lastTransactionId', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().memberId == existing().memberId &&
+                       incoming().createdAt == existing().createdAt && (
+                         (isAdmin() &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'displayName', 'mobileNumber', 'mobileVerified', 'userType',
+                             'state', 'district', 'city', 'locality', 'businessName',
+                             'businessAddress', 'businessVerified', 'profileStatus',
+                             'subscriptionPlan', 'subscriptionStatus', 'subscriptionExpiryMillis',
+                             'freeTrialUsed', 'freeTrialStartMillis', 'freeTrialExpiryMillis',
+                             'suspensionReason', 'statusUpdatedBy', 'statusUpdatedAtMillis',
+                             'email', 'photoUrl', 'welcomeMessageSent', 'updatedAt'
+                           ])
+                         ) ||
+                         (isOwner(userId) &&
+                           existing().profileStatus == 'ACTIVE' &&
+                           incoming().profileStatus == existing().profileStatus &&
+                           incoming().businessVerified == existing().businessVerified && (
+                             // Action A: Owner edits profile or updates welcomeMessageSent
+                             (incoming().subscriptionPlan == existing().subscriptionPlan &&
+                              incoming().diff(existing()).affectedKeys().hasOnly([
+                                'displayName', 'emailOtpVerified', 'mobileNumber', 'mobileVerified',
+                                'whatsappConsent', 'welcomeMessageSent', 'photoUrl', 'userType',
+                                'state', 'district', 'city', 'locality', 'businessName',
+                                'businessAddress', 'subscriptionStatus', 'updatedAt'
+                              ])
+                             ) ||
+                             // Action B: Owner activates/renews subscription backed by a transaction created in the same batch
+                             (incoming().lastTransactionId is string &&
+                              existsAfter(/databases/$(database)/documents/transactions/$(incoming().lastTransactionId)) &&
+                              incoming().diff(existing()).affectedKeys().hasOnly([
+                                'subscriptionPlan', 'subscriptionStatus', 'subscriptionExpiryMillis',
+                                'lastTransactionId', 'updatedAt'
+                              ])
+                             ) ||
+                             // Action C: Owner activates one-time Free Trial when enabled in platform config
+                             ((!('freeTrialUsed' in existing()) || existing().freeTrialUsed == false) &&
+                              incoming().freeTrialUsed == true &&
+                              incoming().freeTrialStartMillis is int &&
+                              incoming().freeTrialExpiryMillis is int &&
+                              incoming().freeTrialExpiryMillis > incoming().freeTrialStartMillis &&
+                              incoming().subscriptionPlan == existing().subscriptionPlan &&
+                              incoming().diff(existing()).affectedKeys().hasOnly([
+                                'freeTrialUsed', 'freeTrialStartMillis', 'freeTrialExpiryMillis', 'updatedAt'
+                              ])
+                             )
+                           )
+                         )
+                       );
+
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // 2. Unified Advertisements (Products, Businesses, Services)
+    match /advertisements/{adId} {
+      allow get: if isValidId(adId) && (
+        (isSignedIn() && resource.data.status == 'ACTIVE') ||
+        (isSignedIn() && resource.data.sellerUid == request.auth.uid) ||
+        isAdmin()
+      );
+      allow list: if (isSignedIn() && resource.data.status == 'ACTIVE') ||
+                    (isSignedIn() && resource.data.sellerUid == request.auth.uid) ||
+                    isAdmin();
+
+      allow create: if isSignedIn() &&
+                       isValidId(adId) &&
+                       incoming().sellerUid == request.auth.uid &&
+                       incoming().businessVerified == false &&
+                       incoming().featured == false &&
+                       incoming().status in ['ACTIVE', 'PENDING'] &&
+                       incoming().keys().hasAll([
+                         'sellerUid', 'sellerMemberId', 'sellerName', 'sellerPhone', 'modelType',
+                         'condition', 'title', 'description', 'category', 'price', 'priceLabel',
+                         'state', 'district', 'city', 'locality', 'businessVerified', 'status',
+                         'featured', 'boostPlan', 'boostExpiryMillis', 'rating', 'reviewCount',
+                         'expiryMillis', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'sellerUid', 'sellerMemberId', 'sellerName', 'sellerPhone', 'modelType',
+                         'condition', 'title', 'description', 'category', 'price', 'priceLabel',
+                         'imageUri', 'state', 'district', 'city', 'locality', 'businessAddress',
+                         'businessVerified', 'status', 'featured', 'boostPlan', 'boostExpiryMillis',
+                         'rating', 'reviewCount', 'expiryMillis', 'isFreeTrialListing', 'validityDays',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidAdvertisement(incoming()) &&
+                       get(/databases/$(database)/documents/users/$(request.auth.uid)).data.profileStatus == 'ACTIVE';
+
+      allow update: if isSignedIn() &&
+                       isValidId(adId) &&
+                       isValidAdvertisement(incoming()) &&
+                       incoming().sellerUid == existing().sellerUid &&
+                       incoming().sellerMemberId == existing().sellerMemberId &&
+                       incoming().createdAt == existing().createdAt && (
+                         (isAdmin() &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'title', 'description', 'category', 'price', 'priceLabel', 'condition',
+                             'imageUri', 'state', 'district', 'city', 'locality', 'businessAddress',
+                             'businessVerified', 'status', 'featured', 'boostPlan', 'boostExpiryMillis',
+                             'suspensionReason', 'expiryMillis', 'rating', 'reviewCount', 'updatedAt'
+                           ])
+                         ) ||
+                         (existing().sellerUid == request.auth.uid &&
+                          existing().status != 'DELETED' &&
+                          existing().status != 'SUSPENDED' &&
+                          incoming().businessVerified == existing().businessVerified && (
+                            // Seller edits listing or boosts/features own listing
+                            (incoming().status in ['ACTIVE', 'PENDING', 'EXPIRED'] &&
+                             incoming().diff(existing()).affectedKeys().hasOnly([
+                               'title', 'description', 'category', 'price', 'priceLabel', 'condition',
+                               'imageUri', 'state', 'district', 'city', 'locality', 'businessAddress',
+                               'featured', 'boostPlan', 'boostExpiryMillis', 'status', 'updatedAt'
+                             ])
+                            )
+                          )
+                         ) ||
+                         // Signed-in customer updates rating summary alongside creating a review
+                         (existing().status == 'ACTIVE' &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['rating', 'reviewCount', 'updatedAt'])
+                         )
+                       );
+
+      allow delete: if isValidId(adId) && (isAdmin() || (isSignedIn() && resource.data.sellerUid == request.auth.uid));
+
+      match /reviews/{reviewId} {
+        allow get: if isSignedIn() && isValidId(adId) && isValidId(reviewId);
+        allow list: if isSignedIn() && isValidId(adId);
+        allow create: if isSignedIn() &&
+                         isValidId(adId) &&
+                         isValidId(reviewId) &&
+                         incoming().reviewerUid == request.auth.uid &&
+                         incoming().keys().hasAll(['reviewerUid', 'reviewerName', 'rating', 'comment', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['reviewerUid', 'reviewerName', 'rating', 'comment', 'createdAt', 'updatedAt']) &&
+                         isValidReview(incoming());
+        allow update: if false;
+        allow delete: if isValidId(adId) && isValidId(reviewId) && (isAdmin() || (isSignedIn() && resource.data.reviewerUid == request.auth.uid));
+      }
+    }
+
+    // 3. Payment Transactions (preserved forever; only admin can modify refund/status)
+    match /transactions/{transactionId} {
+      allow get: if isValidId(transactionId) && ((isSignedIn() && resource.data.userId == request.auth.uid) || isAdmin());
+      allow list: if (isSignedIn() && resource.data.userId == request.auth.uid) || isAdmin();
+      allow create: if isSignedIn() &&
+                       isValidId(transactionId) &&
+                       isValidTransaction(incoming()) &&
+                       incoming().keys().hasAll([
+                         'userId', 'memberId', 'memberName', 'productType', 'planName', 'amount',
+                         'gatewayCharges', 'refundAmount', 'paymentMethod', 'paymentGateway',
+                         'gatewayReference', 'paymentStatus', 'refundStatus', 'state', 'city',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'memberId', 'memberName', 'productType', 'planName', 'amount',
+                         'gatewayCharges', 'refundAmount', 'paymentMethod', 'paymentGateway',
+                         'gatewayReference', 'paymentStatus', 'refundStatus', 'state', 'city',
+                         'targetAdId', 'createdAt', 'updatedAt'
+                       ]) &&
+                       (isAdmin() || (incoming().userId == request.auth.uid && incoming().refundAmount == 0 && incoming().refundStatus == 'NONE'));
+      allow update: if isAdmin() &&
+                       isValidId(transactionId) &&
+                       isValidTransaction(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'paymentStatus', 'refundStatus', 'refundAmount', 'gatewayCharges', 'updatedAt'
+                       ]);
+      allow delete: if false;
+    }
+
+    // 4. Paid Business Verification Applications (manual admin approval only)
+    match /verification_requests/{requestId} {
+      allow get: if isValidId(requestId) && ((isSignedIn() && resource.data.userId == request.auth.uid) || isAdmin());
+      allow list: if (isSignedIn() && resource.data.userId == request.auth.uid) || isAdmin();
+      allow create: if isSignedIn() &&
+                       isValidId(requestId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().status == 'PENDING_REVIEW' &&
+                       incoming().keys().hasAll([
+                         'userId', 'memberId', 'businessName', 'documentType', 'documentNumber',
+                         'documentNotes', 'transactionId', 'paymentVerified', 'status',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'memberId', 'businessName', 'documentType', 'documentNumber',
+                         'documentNotes', 'transactionId', 'paymentVerified', 'status',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidVerificationRequest(incoming());
+      allow update: if isAdmin() &&
+                       isValidId(requestId) &&
+                       isValidVerificationRequest(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['status', 'reviewedBy', 'reviewNotes', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(requestId);
+    }
+
+    // 5. WhatsApp Cloud API Notification Logs
+    match /whatsapp_logs/{logId} {
+      allow get: if isValidId(logId) && ((isSignedIn() && resource.data.userId == request.auth.uid) || isAdmin());
+      allow list: if (isSignedIn() && resource.data.userId == request.auth.uid) || isAdmin();
+      allow create: if isSignedIn() &&
+                       isValidId(logId) &&
+                       isValidWhatsAppLog(incoming()) &&
+                       (isAdmin() || incoming().userId == request.auth.uid);
+      allow update: if isAdmin() &&
+                       isValidId(logId) &&
+                       isValidWhatsAppLog(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'deliveryStatus', 'gatewayMessageId', 'errorReason', 'retryCount', 'updatedAt'
+                       ]);
+      allow delete: if false;
+    }
+
+    // 6. Categories (Readable by signed-in users, writable only by Admin)
+    match /categories/{categoryId} {
+      allow get: if isSignedIn() && isValidId(categoryId);
+      allow list: if isSignedIn();
+      allow create: if isAdmin() && isValidId(categoryId) && isValidCategory(incoming());
+      allow update: if isAdmin() && isValidId(categoryId) && isValidCategory(incoming()) && incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin() && isValidId(categoryId);
+    }
+
+    // 7. Locations (Readable by signed-in users, writable only by Admin)
+    match /locations/{locationId} {
+      allow get: if isSignedIn() && isValidId(locationId);
+      allow list: if isSignedIn();
+      allow create: if isAdmin() && isValidId(locationId) && isValidLocation(incoming());
+      allow update: if isAdmin() && isValidId(locationId) && isValidLocation(incoming()) && incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin() && isValidId(locationId);
+    }
+
+    // 8. Customer Complaints & Suspension Appeals
+    match /complaints/{complaintId} {
+      allow get: if isValidId(complaintId) && ((isSignedIn() && resource.data.userId == request.auth.uid) || isAdmin());
+      allow list: if (isSignedIn() && resource.data.userId == request.auth.uid) || isAdmin();
+      allow create: if isSignedIn() &&
+                       isValidId(complaintId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().status == 'OPEN' &&
+                       isValidComplaint(incoming());
+      allow update: if isAdmin() &&
+                       isValidId(complaintId) &&
+                       isValidComplaint(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminReply', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // 9. Immutable Admin Activity & Security Logs
+    match /admin_logs/{logId} {
+      allow get: if isAdmin() && isValidId(logId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() &&
+                       isValidId(logId) &&
+                       isValidAdminLog(incoming()) &&
+                       incoming().keys().hasAll(['action', 'adminEmail', 'affectedId', 'previousStatus', 'newStatus', 'reason', 'createdAt']) &&
+                       incoming().keys().hasOnly(['action', 'adminEmail', 'affectedId', 'previousStatus', 'newStatus', 'reason', 'createdAt']);
+      allow update, delete: if false;
+    }
+
+    // 10. Platform Revenue & WhatsApp Settings
+    match /app_config/{configId} {
+      allow get: if isSignedIn() && isValidId(configId);
+      allow list: if isSignedIn();
+      allow create, update: if isAdmin() && isValidId(configId) && isValidAppConfig(incoming());
+      allow delete: if false;
+    }
+  }
+}

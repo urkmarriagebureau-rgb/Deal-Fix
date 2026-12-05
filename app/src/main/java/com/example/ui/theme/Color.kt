@@ -1,0 +1,41 @@
+package com.example.ui.theme
+
+import androidx.compose.ui.graphics.Color
+
+// Light Mode Palette (Bento Porcelain & Bharat Teal/Saffron)
+val BharatTeal = Color(0xFF0F4C5C)
+val BharatTealDark = Color(0xFF082E38)
+val BharatTealLight = Color(0xFFD6EEF3)
+val BharatSaffron = Color(0xFFEA580C)
+val BharatSaffronLight = Color(0xFFFFEDD5)
+val BharatGold = Color(0xFFD97706)
+val BharatCream = Color(0xFFF5F3EC)
+val BharatSurface = Color(0xFFFFFFFF)
+val BharatSurfaceVariant = Color(0xFFECE8DE)
+val BharatOutline = Color(0xFFD6D0C4)
+val BharatTextPrimary = Color(0xFF101828)
+val BharatTextSecondary = Color(0xFF475467)
+
+// Dark Mode Palette (Obsidian Bento & Cyan/Saffron Glow)
+val ObsidianBg = Color(0xFF0A1016)
+val ObsidianSurface = Color(0xFF131D26)
+val ObsidianSurfaceVariant = Color(0xFF1C2935)
+val ObsidianOutline = Color(0xFF2B3C4B)
+val DarkTextPrimary = Color(0xFFF3F6F9)
+val DarkTextSecondary = Color(0xFFA0B0C0)
+val BharatTealGlow = Color(0xFF4FD1E8)
+val BharatTealDeepContainer = Color(0xFF103744)
+val BharatSaffronGlow = Color(0xFFFB923C)
+val BharatSaffronDeepContainer = Color(0xFF3E2212)
+
+// Status badge colors
+val StatusActiveGreen = Color(0xFF16A34A)
+val StatusActiveGreenBg = Color(0xFFDCFCE7)
+val StatusSuspendedOrange = Color(0xFFEA580C)
+val StatusSuspendedOrangeBg = Color(0xFFFFEDD5)
+val StatusDeletedRed = Color(0xFFDC2626)
+val StatusDeletedRedBg = Color(0xFFFEE2E2)
+val StatusInactiveGrey = Color(0xFF64748B)
+val StatusInactiveGreyBg = Color(0xFFE2E8F0)
+val VerifiedBlue = Color(0xFF0284C7)
+val VerifiedBlueBg = Color(0xFFE0F2FE)
