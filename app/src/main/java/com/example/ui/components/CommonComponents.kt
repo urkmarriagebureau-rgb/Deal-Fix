@@ -60,10 +60,13 @@ fun BrandLogoAvatar(
 ) {
     val cleanUri = brandLogoUri?.trim().orEmpty()
     val shape = RoundedCornerShape(10.dp)
+    val defaultLogoPainter = painterResource(id = R.drawable.ic_dealfix_logo)
     if (cleanUri.isNotEmpty()) {
         AsyncImage(
             model = cleanUri,
             contentDescription = "$brandName logo",
+            placeholder = defaultLogoPainter,
+            error = defaultLogoPainter,
             contentScale = ContentScale.Crop,
             modifier = modifier
                 .size(size)
@@ -71,7 +74,7 @@ fun BrandLogoAvatar(
         )
     } else {
         Image(
-            painter = painterResource(id = R.mipmap.ic_launcher_round),
+            painter = defaultLogoPainter,
             contentDescription = "$brandName logo",
             contentScale = ContentScale.Crop,
             modifier = modifier
